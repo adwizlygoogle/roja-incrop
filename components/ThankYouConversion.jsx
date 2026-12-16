@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { gtag, LEAD_KEY } from "@/lib/tracking";
+import { ADS_CONVERSION_LABEL as LABEL, ADS_ID, gtag, LEAD_KEY } from "@/lib/tracking";
 
-const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID; // AW-123456789
-const LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL; // AbC-D_efG-h12_34-567
 const FIRED_KEY = "roja_conversion_fired";
 
 function toE164(phone) {
@@ -50,7 +48,7 @@ export default function ThankYouConversion() {
         transaction_id: lead.id, // Google de-duplicates on this
       });
     } else if (process.env.NODE_ENV !== "production") {
-      console.warn("Google Ads conversion not sent: set NEXT_PUBLIC_GOOGLE_ADS_ID and NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL.");
+      console.warn("Google Ads conversion not sent: set NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL.");
     }
 
     // dataLayer event for GTM / GA4 if added later.

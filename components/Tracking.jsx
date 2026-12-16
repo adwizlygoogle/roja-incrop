@@ -2,9 +2,8 @@
 
 import Script from "next/script";
 import { useEffect } from "react";
-import { captureAttribution } from "@/lib/tracking";
+import { ADS_ID, captureAttribution } from "@/lib/tracking";
 
-const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID; // e.g. AW-123456789
 
 /** Loads the Google Ads tag on every page and stores gclid / UTM params. */
 export default function Tracking() {
