@@ -44,8 +44,6 @@ export default function ThankYouPage() {
               Chat on WhatsApp
             </a>
           </div>
-
-          <a className="thanks__back" href="/">← Back to the project</a>
         </div>
       </main>
     </>

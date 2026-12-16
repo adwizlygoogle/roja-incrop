@@ -1527,5 +1527,3 @@ button, input, select { font: inherit; color: inherit; }
 .thanks__steps strong { color: var(--red); margin-right: 4px; }
 .thanks__actions { display: grid; gap: 0; }
 .thanks__actions .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.thanks__back { display: inline-block; margin-top: 22px; color: var(--stone); font-size: 0.95rem; }
-.thanks__back:hover { color: var(--red); }

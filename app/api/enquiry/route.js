@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 
 // Litchoo workflow webhook. ENQUIRY_WEBHOOK_URL overrides it.
 const DEFAULT_WEBHOOK =
@@ -45,22 +45,30 @@ export async function POST(request) {
   };
 
   const webhook = process.env.ENQUIRY_WEBHOOK_URL || DEFAULT_WEBHOOK;
-  if (webhook) {
+
+  // Answer the visitor at once; the lead goes to the webhook right after the response.
+  after(() => sendLead(webhook, lead));
+
+  return NextResponse.json({ ok: true, leadId: lead.leadId });
+}
+
+async function sendLead(webhook, lead) {
+  // Up to 3 tries, so a short Litchoo hiccup does not lose the lead.
+  for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(webhook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(lead),
+        signal: AbortSignal.timeout(10000),
       });
-      if (!res.ok) throw new Error(`Webhook ${res.status}`);
+      if (res.ok) return;
+      throw new Error(`Webhook ${res.status}`);
     } catch (err) {
-      console.error("Enquiry webhook failed:", err);
-      return NextResponse.json({ error: "Could not save enquiry" }, { status: 502 });
+      console.error(`Enquiry webhook failed (try ${attempt}/3):`, err);
+      if (attempt < 3) await new Promise((r) => setTimeout(r, 1000 * attempt));
     }
-  } else {
-    // No webhook configured yet: the lead is only logged on the server.
-    console.log("New enquiry:", lead);
   }
-
-  return NextResponse.json({ ok: true, leadId: lead.leadId });
+  // Every try failed: keep the lead in the server log so it can be recovered.
+  console.error("LEAD NOT DELIVERED:", JSON.stringify(lead));
 }

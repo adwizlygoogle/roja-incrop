@@ -22,6 +22,11 @@ export default function EnquiryDock({ inHero }) {
   const fabRef = useRef(null);
   const router = useRouter();
 
+  // Load the thank-you page ahead of time so the redirect is instant.
+  useEffect(() => {
+    router.prefetch("/thank-you");
+  }, [router]);
+
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 960px)");
     const update = () => setIsDesktop(mq.matches);
